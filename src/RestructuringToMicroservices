@@ -1,0 +1,27 @@
+#Planning our changes
+**Current Architecture is:-
+
+              { Company
+Browser -->     Job        --> Database
+               Review }
+                 |
+               Server
+
+**Required microservice architecture is:-
+
+               { Company } --> Database
+   Browser -->  { Job  }   --> Database
+               { Review }  --> Database
+
+
+           /    { Company } --> Database
+   Browser __   { Job  }   --> Database
+           \    { Review }  --> Database
+
+--> Company, job and Review will be an individual microservice,
+each microservice will have its own database and they will run on separate servers
+
+--> Service  Port
+    Company  8081
+    Jobs     8082
+    Reviews  8083

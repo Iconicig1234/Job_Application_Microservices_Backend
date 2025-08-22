@@ -1,0 +1,84 @@
+# WHAT BEFORE MICROSERVICES
+#MONOLITHIC Architecture - Monolithic has everything unified.
+- Monolithic architecture is a design where all the components of an
+application are interconnected and interdependent.
+
+              { Company
+Browser -->     Job        --> Database
+               Review }
+                 |
+               Server
+
+#PROBLEMS with monolithic arch.
+--> difficult to implement changes
+a small change can lead to re-deployment of the whole application
+
+--> Lack of scalability
+if we have to scale a single module then we need to scale the entire application
+
+--> Long term commitment to a single technology stack
+tech changes fast so we may need to change our tech-stack but changing it is costly and time consuming
+
+--> Application complexity and its effect on development and deployment
+as the application grows its complexity grows so managing it and deploying it
+will become a huge and heavy task.
+
+--> Slowing down of IDEs
+large code base will be heavy to manage, load and run on local machines
+
+--> Increased application start time
+--> Large project size is challenging
+--> Deploying for small changes
+--> Team collaboration and Autonomy
+
+# MICROSERVICES
+Microservices structures an application as a collection of
+small autonomous services.
+
+               { Company } --> Database
+   Browser -->  { Job  }   --> Database
+               { Review }  --> Database
+
+* every component is a single application itself and they are working
+with each other through network.
+* Ex- for E-commerce application - inventory mgmt, payment, vendor side etc,
+works as a single service.
+
+# PRINCIPLES OF MICROSERVICES
+--> Single responsibility
+--> Independence(loose coupling)
+--> Decentralization
+--> Failure Isolation
+--> Continuous Delivery/Deployment
+
+#OVERCOMING CHALLENGES of Monolithic Architecture with MICROSERVICES
+--> Scalability
+--> Flexibility
+--> Simplicity
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

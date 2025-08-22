@@ -1,0 +1,53 @@
+# CONFIGURATION MANAGEMENT
+-> Simply means managing and controlling the configurations of each
+microservice in the system
+-> Config may include details such as database connections, external service
+Urls, caching settings and more
+-> As the microservices increases in your architecture, managing the
+individual configuration can become a complex task
+-> A centralized config server provides a central place for manging conf
+across all the microservices
+-> It services configuration mgmt and increases operational efficiency.
+
+     JobMS     \
+    CompanyMs -->   Config Server
+    ReviewMS   /
+
+* Features of config server
+1. Centralized and versioned configuration.
+2. Dynamic Updates
+3. Security
+4. Application and profile Specific Configuration
+
+* Benefits of a Config Server
+1. Single source of truth
+2. Easier to manage and update configurations
+3. enhances security and control
+4. easy to deploy and scale microservices
+
+# Spring CLoud Config Server
+Spring CLoud Config Server is a part of the spring cloud project,
+a suit of tools specifically designed for building and managing
+cloud-native applications.
+
+    JobMS     \
+    CompanyMs -->   Spring Cloud Config Server  <---> Git
+    ReviewMS   /
+
+* GIT is used behind the scenes by the spring cloud config server
+for storing and managing the configuration for microservices.
+
+* Benefits-
+1. Storing config - stores the config file of ms
+2. Serving config - gives the config file to ms when requested
+3. Refreshing config - some conf can be refreshed using actuator and some by restart(major change if any)
+4. Easy integration with spring boot
+5. support different environments.
+6. encryption and decryption
+
+
+
+
+
+
+

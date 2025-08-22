@@ -1,0 +1,124 @@
+PostgreSQL is a object-relational database management system (ORDBMS)
+->SQL compliance
+->Extensibility
+-> performance
+-> strong community support
+-> data integrity
+
+# why postgreSQL over H2?
+h2 is a advantage of being embedded in java
+but for large application Psql is better choice as:-
+-> Scalability
+-> feature set
+-> ecosystem and tool
+-> durability
+
+#PostgreSQL Driver SQL
+A JDBC and R2DBC driver that allows Java programs to connect to a
+PostgreSQL database using standard, database independent Java code.
+
+# DOCKER NETWORKS
+Docker network allows a communication between multiple docker containers.
+**to fetch the images of postgres sql and pgadmin:-
+>docker run -d --name db -e POSTGRES_PASSWORD=<PASSWORD> <IMAGE>:latest
+>docker run -d --name pgadmin -e PGADMIN_DEFAULT_EMAIL=<email> -e PGADMIN_PASSWORD= dpage/pgadmin
+
+>docker exec -it pgadmin ping db
+//this exec makes this command executes in docker container
+//-it help to get i/o console of container
+//ping check the connection between containerA ping containerB
+
+//delete both the containers A and container B
+>docker rm -f db pgadmin  //rm-remove ,f-force
+
+//we need to create a docker network so that containers can communicate
+>docker network create my-network
+
+//running the same commands for container run - this time using network
+> docker run -d --name db --network my-network -e POSTGRES_PASSWORD=ipshi postgres
+
+>docker run -d --name pgadmin --network my-network -e PGADMIN_DEFAULT_PASSWORD=ipshi -e PGADMIN_DEFAULT_EMAIL=admin@admin.com dpage/pgadmin4
+
+//check the containers are running
+>docker ps
+
+//then again check the connection
+>docker exec -it pgadmin ping db
+//hence you get successful communication between both the containers
+
+#Start the PostgreSQL service:
+docker run -d \
+--name postgres_container\
+-e POSTGRES_USER=ipshi\
+-e POSTGRES_PASSWORD=ipshi\
+-e PGDATA=/data/postgres\
+-p 5432:5432 \
+--network postgres\
+--restart unless-stopped\
+postgres
+
+#Start the pgAdmin service:
+docker run -d\
+--name pgadmin_container\
+-e PGADMIN_DEFAULT_EMAIL=pgadmin4@pgadmin.org\
+-e PGADMIN_DEFAULT_PASSWORD=admin\
+-e PGADMIN_CONFIG_SERVER_MODE=False\
+-v pgadmin:/var/lib/pgadmin\
+-p 5050:8080\
+--network postgres\
+--restart unless-stopped\
+dpage/pgadmin4
+
+#DOCKER COMPOSE for multiple containers
+Docker compose is a yaml file and we can define the configuration of diff
+docker containers and it will act like service and within that single file
+we can define anything related to docker- container, network, volume etc
+
+services:
+   postgres:
+      container_name: postgres_container
+      image: postgres
+      environment:
+        POSTGRES_USER: ipshi
+        POSTGRES_PASSWORD: ipshi
+        PGDATA: /data/postgres
+      volumes:
+        - postgres: /data/postgres
+      ports:
+        - "5432:5432"
+      networks:
+        - postgres
+      restart: unless-stopped
+
+   pgadmin:
+      container_name: pgadmin_container
+      image: dpage/pgadmin4
+      environment:
+        PGADMIN_DEFAULT_EMAIL: ${ PGADMIN_DEFAULT_EMAIL:-pgadmin4@pgadmin.org }
+        PGADMIN_DEFAULT_PASSWORD: ${ PGADMIN_DEFAULT_PASSWORD:-admin }
+        PGADMIN_CONFIG_SERVER_MODE: 'False'
+      volumes:
+        - pgadmin:/var/lib/pgadmin
+      port:
+        - "5050:8080"
+      networks:
+        - postgres
+      restart: unless-stopped
+
+networks:
+   postgres:
+      driver: bridge
+
+volumes:
+   postgres:
+      pgadmin:
+
+
+#now we can run multiple containers in one go using
+>docker compose up
+>docker compose up -d //for detached mode - no logs will be shown
+>docker logs <container_name> //to get logs for a particular container
+>docker ps        //to check running containers
+>docker images    //to see all images
+
+#creating database using PGadmin

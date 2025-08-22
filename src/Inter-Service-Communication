@@ -1,0 +1,217 @@
+#INTER - SERVICE COMMUNICATION USING REST-TEMPLATE
+WE need to project each services as one single unit / application
+for that they need to comm with each other hence inter-service
+comm is used.
+
+--> It is a method through which micro-services in a application talk to each other.
+--> this comm can be sync or async and we can use protocols such as http
+--> In micro services each service have their own memory space and
+each run as a separate process so for comm there is need to serialize
+the messages in a common format and send them over the network.
+
+#Ways to Implement
+1. Synchronous Communication
+2. Asynchronous Communication
+
+#REST-TEMPLATE
+->It is a class in spring framework that simplifies the comm b/w two microservices
+->It abstracts the lower level details to higher level abstraction
+-> using http protocols
+
+#Features and Advantage of RestTemplate
+1. Abstraction
+Rest template abstracts the complexity of the http comm and it provides a
+simple method based api for client side http access. reduces the codes and
+chance of errors.
+
+2. Versatility
+It can handle all the http methods like get, put, post, delete etc
+
+3. Conversion
+can convert the responses into desired data types
+
+4. Error handling
+
+5. Integration
+it is a spring library in the form of class can be easily integrated
+
+--> **It is synchronous**
+
+Ex - how it works
+RestTemplate restTemplate = new RestTemplate();
+        Company company = restTemplate.getForObject("http://localhost:8081/companies/1", Company.class);
+        //the response from the url will be wrapped into the class
+        System.out.println("COMPANY :" + company.getName());
+        System.out.println("COMPANY :" + company.getId());
+
+<-----------------------------DTO pattern------------------------------------------>
+
+#DTO Pattern (Data transfer Objects)
+-> Design pattern used to transfer data between software application subsystems.
+-> In context of APIs it can be useful to design structure of the data that need to be exposed over API
+-> We can custom response structure for rest api
+-> that helps in retrieving necessary data
+-> it helps in managing user view
+
+ex - suppose if we want to show the result of job + company to the users
+so when user calls a job api I even want to show company info along with job
+this is possible with custom response to the job microservice
+then we can add a DTO within the application that will have job and company objects
+and custom response can be given to user
+
+                       |                | <--- Job
+   Job + company  <--- |  Data Transfer |
+   JSON object         |    Object      | <--- Company
+
+
+
+
+<----------------------------------Service Registry -------------------------------->
+
+# SERVICE REGISTRY
+* Till now we were making comm with services through RestTemplate using urls
+but hard coded urls is not a good to handle comm.
+
+* so service registry is another approach for service communication.
+* so what happens is every service in the micro service register itself
+to the service registry, kind of database that have the location of all the
+services.
+* so if we need to talk to any service then we need to get the location from the
+service registry and then communicate with it.
+
+*** A Service Registry is used in microservices architectures to enable
+dynamic service discovery.
+
+             Company  -->
+             Job      -->   { Service Registry }
+             Review   -->
+
+--> How service discovery process works ?
+Each service need to REGISTER itself on the service registry and
+whenever a service wants to communicate with others it sends a
+SERVICE DISCOVERY REQUEST to the registry and registry help to
+connect and communicate.
+
+--> Why Important
+1. Dynamic Service Discovery - removed hard coded urls issue
+2. Load balancing - can add multiple instance of microservice to scale the application
+3. Fault Tolerance and Resilience - if one service is down or unavailable then
+all the other services communicating with it will through errors so to manage that
+service registry will detect the failure and update the registry accordingly
+and other micro service will get aware of it.
+4. Scalability and Elasticity - it provides centralised mechanism to service endpoint that
+help in scaling up and down
+5. Service monitoring and Health checks
+
+<-------------------------------spring cloud eureka ---------------------------------->
+
+# SPRING CLOUD EUREKA (Service Registry)
+- Its a part of spring cloud Netflix project
+- Spring Cloud Eureka is a service discovery component that was
+part of the Spring Cloud Netflix project. It enables microservices
+to register themselves with a central server and discover other
+registered services at runtime, facilitating communication in a
+distributed system.
+
+**how to incorporate it into our project
+//setting up server
+- we need to add it as a separate server, hence we need to create new
+spring boot project.
+- dependency as web, Eureka Server.
+
+#Eureka is intended to be used by the micro services within one architecture to communicate so,
+it is not possible to access a service via its service name using browser or postman.
+
+# How one service comm with other using service name via eureka
+-- so if we use the service name in normal restTemplate instance and
+try to call service then it will throw unknownHostException.
+--because restTemplate instance need to be load balanced to be able
+to make a call to service via service name registered in service registry.
+
+Step1 -> make a new class AppConfig like: -
+
+@Configuration
+public class AppConfig {
+
+    @LoadBalanced
+    //load balancer annotation makes rest template to use load balancer client
+    //this client is capable of using service id for service discovery in registry
+    @Bean
+    public RestTemplate getRestTemplateInstance(){
+        return new RestTemplate();
+    }
+}
+
+step 2 -> @Autowired //asking spring framework to give the instance as its a bean
+         RestTemplate restTemplate;
+         now use this more intelligent restTemplate instance.
+
+
+# WORKING OF EUREKA SERVER registration process
+-> Heartbeat Signals
+It takes the registration through Heartbeat Signals.
+This signal is being send to eureka server at regular interval and
+it have all the metadata and info such as port no, host etc.
+Interval is configurable.
+
+-> Heartbeat Monitoring
+eureka server monitors the signal from each ms and if it don't
+receive it, it marks the service as down/ unavailable.
+
+
+
+<------------------------------OpenFeign----------------------------->
+
+# OPEN FEIGN for inter service communication
+* Declarative REST Client. OpenFeign creates a dynamic implementation of an
+interface decorated with JAX-RS or Spring MVC annotations.
+* feign is a declarative web service client designed to
+make writing HTTP clients easier.
+* feign makes the inter-service comm very easy
+* developed by netflix
+* unlike restTemplate it dont need explicitly define load balancing
+it load balances automatically.
+
+Earlier --> for calling other ms we needed to make a http request and we
+were using restTemplate - restTemplate need lots of boiler plate code such as:-
+Company company = restTemplate.getForObject(
+                    "http://COMPANY-SERVICE:8081/companies/" + job.getCompanyId(),
+                    Company.class);
+
+With feign--> It is sort down to a simple method - in the background everything is handled by feign
+Company company = companyClient.getCompany(job.getCompanyId());
+
+#Why use OpenFeign
+1. Easy to use
+- Feign simplifies http api calls by creating a sort of proxy and
+then it implements http req behind the scenes - everything is abstracted
+
+2. Integration with Eureka
+3. Built-in Load Balancing with Ribbon.
+4. Support for fallbacks and circuit breakers
+
+# RestTemplate v/s OpenFeign
+//They both do the same job of simplifying http request in spring app
+//but they do so in diffrent way
+
+*  RestTemplate is a older way of handling http req, it is robust,
+but its code is becomes complex with more req.
+* Feign is modern approach - instead of creating a template,
+feign creates a proxy based on the interface defined that gives a very
+clean and simple code.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

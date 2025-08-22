@@ -1,0 +1,211 @@
+"IT WORKS ON MY MACHINE"
+
+# problem solved by docker -
+suppose multiple developers working on the same code base with shared environment
+they use the same code base to push the latest version of code and also to pull
+now when working john updates a library and pushes a code and now the shared env
+have the latest version of library that john has updated - now when sara
+pull the latest version of code she gets the latest version of library that
+she don't have in her system - this led to bugs in her local machine.
+
+so developers here are working in a shared env where the library versions
+and dependencies are not well managed, when one developer updates the library
+it can cause issues for other due to version conflicts and compatibility issues
+this leads to inconsistency in dev env and makes it diff to debug issue
+
+a code that works on one developers machine but fails on other developer with
+different environment.
+
+#Solution - Docker
+now sarah containerises the application uses docker
+code base move to a container which include the app code,
+its dependencies and required env config needed to run
+
+-> solves the problem of :
+   - Dependency management
+   - Environment inconsistency
+   - compatibility issues
+
+-> it enables developers to pack their app and their dependencies into a container
+this ensures consistent execution in diff host os systems.
+
+"Docker is a open-source platform that allows you to automate the deployment,
+scaling, and management of app using containerization"
+
+
+# VIRTUAL MACHINES
+-> VM's acts like a computer inside your computer
+-> ex - can run ubuntu or linux on a computer having windows os.
+-> Each vm behaves like a separate computer
+-> VM is created and managed using virtualization software
+-> they provide a flexible and scalable way to utilize hardware resources
+
+# DOCKER V/S VM
+
+<----------VM------------>
+{ AppA          { AppB
+libs/Bins      libs/Bins
+Guest OS }      Guest OS }  <-------VMs
+   |______________|
+           |
+     < Hypervisor >
+       < Host OS >
+       < Machine >
+
+<---------Docker----------->
+{AppA              { AppB
+ Libs\Bins }       Libs/Bins }  <-------containers
+     |_________________|
+              |
+       < Docker Engine >
+         < Host OS >
+         < Machine >
+
+1. Size - VM > Docker
+2. Startup time - VM > Docker  --> docker has no OS boot time
+3. Resource utilization - VM > Docker
+4. Isolation - VM > Docker --> docker share same OS where as VMs have own OS
+5. Portability - VM < Docker --> vm requires OS compatibility and docker is independent of OS
+6. Scalability - VM < Docker --> docker only need to create new container, Vm need to create new Vm
+7. faster setup and best ecosystem given by docker
+8. docker is efficient in deployment with smaller containers
+
+# DOCKER ARCHITECTURE
+
+     *Docker Engine*
+      Docker CLI
+          |
+      Docker API        /Docker Containers
+          |            /
+      Docker Daemon----                 / Docker Registry
+           |           \               /
+      < Host OS >       \Docker images
+
+
+1. Docker CLI - command line interface where we write commands, it
+   contact with docker daemon to get commands executed
+
+2. Docker Daemon - Daemon works on the host OS, it is responsible for
+making images and managing containers, it executes the user commands and interact with
+docker api and manages all the docker objects.
+
+3. Docker Images- it act as a blue print for creating containers.
+for one image we can create multiple containers
+so Docker images are the templates that define the container and its dependencies
+Ex - if created a image of app A then can make many containers for A.
+
+4. Docker containers - containers are runtime env created from the docker images
+
+5. Docker Registry - it is service that stores docker images
+images can be public/private, need to pull/push the image on registry
+
+6. Docker File - is a file that contains the instructions to build a docker images
+
+7. Docker Hub - is a cloud-based registry that host a vast collection of docker images
+
+# DOCKER REGISTRY
+Docker registry is a storage and distribution system for named docker images
+images can be stored with different versions
+these can be pulled and deployed on server
+-> centralized resource
+-> easy versioning
+-> share your docker image
+
+# different docker registries are : DockerHub, Amazon ECR, microsoft Azure
+
+#How to dockerise a app
+1. DOckerFile - this is a txt file that have list of commands that docker daemon
+uses to make a new image.
+FROM       openjdk:11       //use official openjdk image 11 as base image
+VOLUME     /tmp
+ADD        target/my-app.jar  my-app.jar    //moving our jar file(app ->jar) into docker image
+EXPOSE     8080                             //this allows to access our app from host 8080
+ENTRYPOINT ["java", "-jar", "/my-app.jar"]   //this tells which commands needs to run when container starts - here we are running the jar file
+
+** With spring Boot we don't need to define a docker file
+** Maven plugin can be used to make file that is automated
+** with maven plugin docker knows that what all is needed to create the image
+   of this application using the dependencies and properties defined.
+
+#SPRING CREATE DOCKER IMAGES WITHOUT USING FILES -- HOW?
+---> Spring uses Cloud Native BuildPacks - this buildPack is designed
+to create docker images without any docker file.
+---> Spring Maven Plugin - this plugin can be configured and it is the one
+who triggers the clod native build packs, it packages the entire app into
+a jar file first then it hands over to build packs
+---> Layering - Build packs may use layering to create image where
+may be 1st layer of jvm, 2nd dependencies and 3rd of app etc
+---> Paketo BuildPacks - They provide jvm and other tools to compile spring app into docker image
+---> Result - docker image
+
+#Advantage
+-No dockerfile needed
+-sensible defaults
+-consistent env
+-security
+-layering (inc efficiency and help modification easy and fast)
+-easy to use
+
+
+#DOCKER COMMANDS
+<-------------command to make docker image--------------->
+step1: ./mvnw spring-boot:build-image "-Dspring-boot.build-image.imageName=ipshi0602/jobappimage"
+step2: docker login
+step3: docker push ipshi0602/jobappimage
+
+-> docker pull <image> - used to pull the image from docker hub
+
+-> docker push <username/image> - used to push a image to registry
+
+-> docker run -it -d -p <host-port>:<container-port> --name <name> <image>
+-this is used to run docker container from the image
+-it means interactive
+-d means detached mode - it runs as a separate process
+-p means port mapping from container port to host machine
+
+-> docker stop <container-id/container-name>
+
+-> docker start <container-id/container-name>
+
+-> docker rm <container-id/container-name> -used to remove stopped container
+
+-> docker rmi <image-id/image-name> -used to remove image from local storage
+
+-> docker ps  - gives you all the running containers
+
+-> docker ps -a  -used to show all the containers
+
+->docker images -used to show all the images on host
+
+-> docker exec -it <container-name/container-id> bash
+-used to access a running container
+
+-> docker build -t <username/image>
+-used to build a image from dockerfile
+
+-> docker logs <container-name/container-id>
+
+->docker inspect <container-name/container-id>
+
+
+#ID of our running container
+used command -->  docker run -d -p 8080:8080 ipshi0602/jobappimage
+2125ea1010390b7e37d50af3890bcde6b53e7933319ddea0b00be029c4d0a9b4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

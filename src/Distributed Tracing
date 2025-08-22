@@ -1,0 +1,96 @@
+# DISTRIBUTED TRACING WITH ZIPKIN
+
+#Distibuted Tracing
+
+* Tracing - process of tacking a req from begin to end
+- in monolithic it was just generating logs
+
+* how to tack in micro-services?
+- each service may be written in diff lang, diff db and server or container.
+- so if there is error in micro-services then its a difficult task than monolithic
+- so there is a need to get a view of each req from end to end to tace the error
+
+* Distributed Tracing enables you to trace your request from start to end.
+
+* problem that Distributed tracing Solves:-
+1. Request Visualization
+2. Identify performance bottlenecks
+3. Error Analysis and Debugging
+4. Tracking Dependency
+5. performance Optimization
+
+# Zipkin
+* Zipkin is an open -source distributed tracking system
+
+* 1. Collector - this is where the application sends the trace data
+collector accepts the data through the transfer modes like http, kafka, rabbitmq
+2. Storage - the need to be stored.
+3. Search - Zipkin provide a api and web app for searching traces.
+4. Visualization - after getting the trace zipkin visuals help to
+see in a diagram for the flow and time and everything you need to know
+
+ [Microservices] --> { Collector --> Storage --> Search --> Visualization }
+
+* SPAN and TRACE
+                  [jobMS]     [companyMS]    [reviewMS]
+  { client       --SpanID->    --SpanID->     --SpanID->
+      }        ----------------TraceID--------------------->
+
+Trace - represents the entire request journey using single trace Id for one req.
+Span - represents the individual work at each microservices in the path.
+* Using trace and span we can make visualization that how req is going what
+happening and how happening at each stages.
+
+**Zipkin provides a crucial visuals into the performance of distributed systems,
+helps developers to troubleshoot and optimize applications
+
+# SETTING UP ZIPKIN
+-- set up by making docker container
+
+
+
+<---------------------------MicroMeter--------------------------------------->
+
+#MicroMeter
+- MM provides insights that help you keep tabs on your application performance.
+
+-> helps you collect metrics from your application
+->  Acts as a middleman or a bridge bw your app and the metrics collection systems
+-> It offers a vendor neutral system
+-> you can abstract away the complexities of interacting with different metrics
+collection systems
+-> Micrometer simplifies the process of collecting metrics from your application
+
+# Micrometer V/S Zipkin
+* MicroMeter - is a metric collection library that stores things like
+no. of requests, duration it takes and so on. it provides metrics that can be
+stored by variety of monitoring systems. So we have micrometer that collects the metrics
+then any monitoring system will give a view of app performance.
+- hence application metrics level view
+
+*Zipkin - it tacks the path of the request, it provide whole cycle of the req
+how long it took on one service, error and delays and many other stuff along the way.
+- hence give request level view.
+
+#Integration
+// dependency to added to work with zipkin
+**<artifactId>micrometer-tracing-bridge-brave</artifactId>
+-> its a bridge library that connects micrometer with brave and where
+micrometer is a metrics instrumentation library and brave is a java tracing
+library compatible with zipkin
+
+**<artifactId>zipkin-reporter-brave</artifactId>
+- this is a reporter that sends the tracing data to zipkin and zipkin gathers the data
+and shows us.
+
+**<artifactId>feign-micrometer</artifactId>
+- if using open feign then it whatever request send using open feign
+should also be sent to the zipkin for tracing
+
+//set the proprties
+management.tracing.sampling.probability=1.0
+
+
+
+
+

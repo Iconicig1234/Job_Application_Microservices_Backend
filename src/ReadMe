@@ -1,0 +1,75 @@
+# JPA - java persistence API - it allows to convert the objects into relational tables
+(ORM- object relational mapping) for database storage
+- before JPA we had to manually create these tables using sql queries but now JPA do it automatically
+
+Advantages of JPA:-
+1. Easy and simple
+2. Makes querying the db easier - it help us write query in the form of entities
+rather than sql. we can use objects to query the db.
+3. Allows to save and update objects - it do it without making use of DML(data manupulation language)
+we can do that with the help of jpa itself
+4. Easy integration with spring boot - one dependency is only need to add.
+
+# Presentation Layer - presents the data and the application features to the users.
+This is the layer where in all the controller classes exist.
+
+# Service Layer - Service layer is where business logic resides in the application.
+Tasks such as evaluations, decision making, processing of the data is done at this layer.
+
+#Data Layer - where all the repository classes exists.
+it is responsible for performing all the CRUD operations.
+C - create, R- read, U-update, D-delete
+
+JPA repository - have all the basic crud operation pre defined
+so we need to create a interface using JPA repository
+Syntax --> JpaRepository<entity-name>, <primary-key-type>
+
+#H2 Database - it is a open source relational database, written in java,
+fast for java based application.-- lightweight
+- not for production
+Very fast, open source, JDBC API
+Embedded and server modes; disk-based or in-memory databases
+Transaction support, multi-version concurrency
+Browser based Console application
+Encrypted databases
+Fulltext search
+Pure Java with small footprint: around 2.5 MB jar file size
+ODBC driver
+
+#Actuators in Spring boot
+-> provides a built in production ready features to monitor and manage your application
+-> kind of dashboard that tells you what is happening behind the scene when code is running
+
+* gives you the ability to monitor and mange your application
+* Built-in endpoints
+* ability to view real time metrics
+* customizable
+
+# Endpoint -> Purpose
+1. /health --> shows app health info, useful for checking the status of the application,
+such as database connectivity, disk space and custom health checks.
+2. /info --> Display arbitrary app info, commonly used to display app version,
+git commit information, etc.
+3. /metrics --> shows 'metrics' information that allows you to understand the
+performance and behavior of the running information
+4. /loggers --> Allows you to query and modify the logging level of your app logger
+5. /beans --> provides a complete list of all the spring bean in your application
+6. /shutdown --> allows your application to be gracefully shut down
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
